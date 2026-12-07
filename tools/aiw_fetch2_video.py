@@ -797,7 +797,7 @@ card("p9", 9, [
     ("scene graph (where)  ->  Nav2 (drive)  ->  C-RADIO (find)  ->  GraspGenX (grasp)  ->  cuRobo (motion)  ->  twice  ->  Nav2 (back)", 410, 28, "white", FR),
     (f"{int(TOTAL_S) // 60} min {int(TOTAL_S) % 60} s from the first wheel command to the last ({hms(A.go[0])} - {hms(BACK[1])}); "
      f"each arm motion {A.exe_s} s at {A.speed} speed", 490, 28, GREY, FR),
-    (f"Limits: this is one run. The arms ran at {A.speed} speed. The two stands were picked automatically from the scene-graph positions and the costmap.",
+    (f"Limits: this is one run. The two stands were picked automatically from the scene-graph positions and the costmap.",
      570, 26, GREY, FR),
     ("The hold-out at the end is one fixed joint pose per arm, not a cuRobo plan. The Nav2 pane is drawn afterwards from the recorded topics.",
      614, 26, GREY, FR),
@@ -883,7 +883,7 @@ The scene graph (Hydra DSG) made earlier holds {len(NODES)} tabletop objects wit
 
 Total: {int(TOTAL_S) // 60} min {int(TOTAL_S) % 60} s from the first wheel command to the last. In the video the drives are shown x{SP_DRIVE}, the camera corrections x{SP_LOOK}, the arms x{SP_ARM}, the hold-out x{SP_HOLD}; the lidar match and planning between the last look and each arm motion are cut and shown as cards.
 
-Limits: this is one run. The arms ran at {A.speed} speed. The two stands were picked automatically from the scene-graph positions and the costmap. The hold-out is a fixed joint pose, not a planned motion. Nav2 stopped {dist_home:.2f} m from the waiting place. The right-hand pane while driving is not RViz: it is drawn afterwards from the recorded topics (map, local costmap, lidar, plan, pose). The head camera's recording ends before the second hold-out, so that part shows the front view only.
+Limits: this is one run. The two stands were picked automatically from the scene-graph positions and the costmap. The hold-out is a fixed joint pose, not a planned motion. Nav2 stopped {dist_home:.2f} m from the waiting place. The right-hand pane while driving is not RViz: it is drawn afterwards from the recorded topics (map, local costmap, lidar, plan, pose). The head camera's recording ends before the second hold-out, so that part shows the front view only.
 
 Setup
 - Robot: ROBOTIS AI Worker FFW-SG2, swerve base, two arms (7 DoF) + RH-P12-RN grippers

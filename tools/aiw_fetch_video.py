@@ -760,7 +760,7 @@ card("p9", 8, [
     ("scene graph (where)  ->  Nav2 (drive)  ->  C-RADIO (find)  ->  GraspGenX (grasp)  ->  cuRobo (motion)  ->  Nav2 (back)", 440, 30, "white", FR),
     (f"{int(TOTAL_S) // 60} min {int(TOTAL_S) % 60} s from the first wheel command to the last "
      f"({hms(GO1[0])} - {hms(BACK[1])}); the arm motion alone {EXE_S} s at {SPEED_TXT} speed", 520, 28, GREY, FR),
-    (f"Limits: this is one run. {SPOT_HOW} The arm ran at {SPEED_TXT} speed.", 600, 28, GREY, FR),
+    (f"Limits: this is one run. {SPOT_HOW}", 600, 28, GREY, FR),
     (f"Nav2 stopped {D_SPOT:.2f} m from the grasp spot and {dist_home:.2f} m from the waiting place. The run ends with the object {'held out' if PRESENT else 'in the hand'}.",
      646, 28, GREY, FR)] + ([(MISS_TXT, 692, 28, GREY, FR)] if MISS_TXT else []))
 PARTS.append(("p9", "Result and limits"))
@@ -821,7 +821,7 @@ The pipeline, in the order it runs:
 
 Total: {int(TOTAL_S) // 60} min {int(TOTAL_S) % 60} s from the first wheel command to the last. In the video the drives are shown x{SP_DRIVE}, the camera {"correction" if ALIGN else "check"} x{SP_LOOK}, the arm x{SP_ARM}; the lidar match and planning between the last look and the arm motion are cut and shown as cards.
 
-Limits: this is one run. {SPOT_HOW} The arm ran at {SPEED_TXT} speed. Nav2 stopped {D_SPOT:.2f} m from the grasp spot and {dist_home:.2f} m from the waiting place.{" " + MISS_TXT if MISS_TXT else ""} The right-hand pane while driving is not RViz: it is drawn afterwards from the recorded topics (map, local costmap, lidar, plan, pose).
+Limits: this is one run. {SPOT_HOW} Nav2 stopped {D_SPOT:.2f} m from the grasp spot and {dist_home:.2f} m from the waiting place.{" " + MISS_TXT if MISS_TXT else ""} The right-hand pane while driving is not RViz: it is drawn afterwards from the recorded topics (map, local costmap, lidar, plan, pose).
 
 Setup
 - Robot: ROBOTIS AI Worker FFW-SG2, swerve base, right arm (7 DoF) + RH-P12-RN gripper
