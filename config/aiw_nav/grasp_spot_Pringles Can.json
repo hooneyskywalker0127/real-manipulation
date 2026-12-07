@@ -1,0 +1,27 @@
+{
+ "name": "Pringles Can",
+ "english_query": "red pringles can",
+ "saved": "2026-12-04",
+ "note": "NOT taught by hand: computed from the scene-graph position (3.47, 0.24), which is 0.13 m inside the desk's EAST edge: the robot stands east of the desk facing west, 0.70 m from the object (0.10 m further than the 0.60 m wanted, so the forward-only camera correction can close it) with the object 0.13 m to its right. Run with GRASP_Z_FRAC=0.30,0.65 MINPX=1000. return_via: from the stand east of the desk the head camera looks across the desk at the south corridor 2.5-3 m away and the costmap closes it (12/04: no path home, then a 10.6 m path through the area south of the conveyor); driving to the corridor's east end first and planning from there gives the normal 4.5 m path. No GRASP_Z_FRAC for this object: the camera sees only its top 0.18 m and the band left nothing reachable; without it the plan takes the can 3 cm under its top. 12/07: return_via y -1.68 -> -1.55 (middle of the corridor after a 0.10 m strip was painted in front of the conveyor's guard-door handle, map_glim_desk.pgm y -2.05..-1.95, x 2.20..3.30).",
+ "map": "maps/aiw_261202/map_glim_desk.yaml",
+ "base_pose_lidar_match": {
+  "x": 4.17,
+  "y": 0.11,
+  "yaw_deg": 180.0,
+  "score": null
+ },
+ "object_in_base_link": {
+  "x": 0.602,
+  "y": -0.131,
+  "z": null
+ },
+ "object_in_scene_graph": {
+  "x": 3.47,
+  "y": 0.24
+ },
+ "return_via": [
+  3.2,
+  -1.55,
+  180.0
+ ]
+}

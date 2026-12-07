@@ -1,0 +1,13 @@
+# The one change the head ZED Mini needs for this pipeline: depth on. ai_worker ffw_bringup ships
+# config/common/common_stereo.yaml:68 depth.depth_mode 'NONE' (no depth topic at all). Everything else stays ROBOTIS's
+# (zedm.yaml: VGA grab, min_depth 0.1; common_stereo: NATIVE publishing, 32-bit float metres).
+# 'ULTRA' is a stereo mode that needs no network download on first start (NEURAL modes do).
+#
+#   on the robot:  ros2 launch ffw_bringup camera_zed.launch.py camera_model:=zedm \
+#                    ros_params_override_path:=<this file>
+#   (camera_zed.launch.py appends the override after its own YAMLs, lines 241-242)
+---
+/**:
+    ros__parameters:
+        depth:
+            depth_mode: 'ULTRA'

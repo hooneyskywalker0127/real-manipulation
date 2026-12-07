@@ -1,0 +1,139 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+    doc = """Grasp task: the AI Worker at (-2.61, -2.87) facing +x, 12 cm from the desk (workbench, top 0.76 m, x -2.27..-1.77);
+    on the desk a supplement bottle (SimReady whitepackerbottle_a04, 7.9 x 14.3 cm, 0.25 kg rigid, cylinder collider) at
+    (-2.12, -3.07): 15 cm in from the edge, 20 cm to the robot's right arm side.
+    The warehouse rebuilt from NVIDIA assets at the measured places and sizes (maps/warehouse_assets.usda,
+    tools/build_asset_map.py) inside the exact floor/ceiling/walls/pillars (maps/warehouse_clean.usda). AI Worker FFW-SG2."""
+)
+
+def Xform "World"
+{
+    def PhysicsScene "PhysicsScene"
+    {
+        vector3f physics:gravityDirection = (0, 0, -1)
+        float physics:gravityMagnitude = 9.81
+    }
+
+    def Xform "Structure" (
+        prepend references = @../maps/warehouse_clean.usda@
+    )
+    {
+        over "Map"
+        {
+            over "Shelves" (active = false) {}
+            over "Tables" (active = false) {}
+            over "Boxes" (active = false) {}
+            over "Clutter" (active = false) {}
+        }
+    }
+
+    def Xform "Furnishing" (
+        prepend references = @../maps/warehouse_assets.usda@
+    )
+    {
+        over "Collide"
+        {
+            # c00071 is an invisible 0.52 x 2.68 x 0.39 m box over the whole workbench top (x -2.24..-1.72,
+            # y -5.13..-2.45, z 0.76..1.15): the measured cluster box the monitor pc_2201 (same centre) was placed in,
+            # 2.68 m long where the monitor is 0.49 m. The bottle stands inside it, and in run5 it stopped the open hand
+            # 6 cm short of the bottle. The desk the camera sees (and the real desk) has nothing there; the monitor,
+            # tote and crate keep their own colliders (c02202, c02192, c00072).
+            over "c00071" (active = false) {}
+        }
+    }
+
+    # arms up out of the desk's way: ROBOTIS pick-place start pose, cyclo_lab ffw_sg2/joint_pos_env_cfg.py:64-67
+    # (arm joint1 0.75 rad, joint4 -2.30 rad; head_joint1 0.549 rad, the head tilted down at the work).
+    # lift_joint -0.20 m (range -0.5..0) and the robot 0.56 m behind the bottle: with the shoulder at the top of the
+    # lift the desk bottle is past the arm's reach (side grasp needs 0.73 m from the shoulder, the arm has 0.72), and
+    # at ROBOTIS's -0.0993 the bottle is either reachable (x <= 0.54) or wholly in the ZED's view (x >= 0.56), never
+    # both. At -0.20: in view from x 0.52, side and top grasps reachable to x 0.60 (URDF FK + IK, 260-11-02 note);
+    # 0.56 is the middle. Start-pose fingers then sit at z 0.93, 17 cm above the desk.
+    def Xform "FFW_SG2" (
+        prepend references = @../assets/robots/FFW/FFW_SG2_real.usda@
+    )
+    {
+        double3 xformOp:translate = (-2.68, -2.87, 0.0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+
+        over "ffw_sg2_follower"
+        {
+            over "joints"
+            {
+                over "lift_joint" (
+                    prepend apiSchemas = ["PhysicsJointStateAPI:linear"]
+                )
+                {
+                    float drive:linear:physics:targetPosition = -0.2
+                    float state:linear:physics:position = -0.2
+                }
+                over "head_joint1" (
+                    prepend apiSchemas = ["PhysicsJointStateAPI:angular"]
+                )
+                {
+                    float drive:angular:physics:targetPosition = 31.455
+                    float state:angular:physics:position = 31.455
+                }
+            over "arm_l_joint1" (
+                prepend apiSchemas = ["PhysicsJointStateAPI:angular"]
+            )
+            {
+                float drive:angular:physics:targetPosition = 42.97
+                float state:angular:physics:position = 42.97
+            }
+            over "arm_l_joint4" (
+                prepend apiSchemas = ["PhysicsJointStateAPI:angular"]
+            )
+            {
+                float drive:angular:physics:targetPosition = -131.78
+                float state:angular:physics:position = -131.78
+            }
+            over "arm_r_joint1" (
+                prepend apiSchemas = ["PhysicsJointStateAPI:angular"]
+            )
+            {
+                float drive:angular:physics:targetPosition = 42.97
+                float state:angular:physics:position = 42.97
+            }
+            over "arm_r_joint4" (
+                prepend apiSchemas = ["PhysicsJointStateAPI:angular"]
+            )
+            {
+                float drive:angular:physics:targetPosition = -131.78
+                float state:angular:physics:position = -131.78
+            }
+            }
+        }
+    }
+
+    def Xform "Target" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        float physics:mass = 0.25
+        double3 xformOp:translate = (-2.12, -3.07, 0.761)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+
+        def Xform "Visual" (
+            prepend references = @../assets/nvidia/simready_content/common_assets/props/whitepackerbottle_a04/whitepackerbottle_a04.usd@
+        )
+        {
+        }
+
+        def Cylinder "Collider" (
+            prepend apiSchemas = ["PhysicsCollisionAPI"]
+        )
+        {
+            token axis = "Z"
+            double height = 0.143
+            double radius = 0.0395
+            token visibility = "invisible"
+            double3 xformOp:translate = (0, 0, 0.0715)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+    }
+}

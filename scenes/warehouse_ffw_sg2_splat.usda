@@ -1,0 +1,288 @@
+#usda 1.0
+(
+    customLayerData = {
+        dictionary renderSettings = {
+            int "rtx:directLighting:sampledLighting:samplesPerPixel" = 8
+            bool "rtx:material:enableRefraction" = 0
+            bool "rtx:matteObject:visibility:secondaryRays" = 1
+            bool "rtx:post:histogram:enabled" = 0
+            bool "rtx:post:registeredCompositing:invertColorCorrection" = 1
+            bool "rtx:post:registeredCompositing:invertToneMap" = 1
+            int "rtx:post:tonemap:op" = 2
+            bool "rtx:raytracing:fractionalCutoutOpacity" = 0
+            string "rtx:rendermode" = "RaytracedLighting"
+        }
+    }
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+    doc = """The Matterport warehouse scan with the ROBOTIS AI Worker FFW-SG2 (real-robot sensor settings) standing in it.
+    Open in Isaac Sim (File > Open) or spawn the two references from Isaac Lab.
+    Map: warehouse_itp_rebuilt.usd (point cloud -> Poisson, tools/cloud_to_mesh.py + tiles_to_usd.py; the MatterPak-mesh version is warehouse_itp_isaac.usd). Robot: assets/robots/FFW/FFW_SG2_real.usda.
+    Ceiling lights: the rebuilt scan has a closed ceiling, so the dome light does not reach inside; 30 disk lights, 4 m grid at 2.6 m.
+    Robot spot (-7.0, 3.5): open scanned floor (z -0.005), nearest geometry 3.3 m away; facing +x."""
+)
+
+def Xform "World"
+{
+    def PhysicsScene "PhysicsScene"
+    {
+        vector3f physics:gravityDirection = (0, 0, -1)
+        float physics:gravityMagnitude = 9.81
+    }
+
+    def DomeLight "DomeLight"
+    {
+        float inputs:intensity = 1000
+    }
+
+    def Xform "CeilingLights"
+    {
+        def DiskLight "L00"
+        {
+            float inputs:intensity = 30000
+            float inputs:radius = 0.3
+            double3 xformOp:translate = (-19.0, -9.0, 2.6)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+        def DiskLight "L01"
+        {
+            float inputs:intensity = 30000
+            float inputs:radius = 0.3
+            double3 xformOp:translate = (-19.0, -5.0, 2.6)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+        def DiskLight "L02"
+        {
+            float inputs:intensity = 30000
+            float inputs:radius = 0.3
+            double3 xformOp:translate = (-19.0, -1.0, 2.6)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+        def DiskLight "L03"
+        {
+            float inputs:intensity = 30000
+            float inputs:radius = 0.3
+            double3 xformOp:translate = (-19.0, 3.0, 2.6)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+        def DiskLight "L04"
+        {
+            float inputs:intensity = 30000
+            float inputs:radius = 0.3
+            double3 xformOp:translate = (-19.0, 7.0, 2.6)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+        def DiskLight "L05"
+        {
+            float inputs:intensity = 30000
+            float inputs:radius = 0.3
+            double3 xformOp:translate = (-15.0, -9.0, 2.6)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+        def DiskLight "L06"
+        {
+            float inputs:intensity = 30000
+            float inputs:radius = 0.3
+            double3 xformOp:translate = (-15.0, -5.0, 2.6)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+        def DiskLight "L07"
+        {
+            float inputs:intensity = 30000
+            float inputs:radius = 0.3
+            double3 xformOp:translate = (-15.0, -1.0, 2.6)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+        def DiskLight "L08"
+        {
+            float inputs:intensity = 30000
+            float inputs:radius = 0.3
+            double3 xformOp:translate = (-15.0, 3.0, 2.6)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+        def DiskLight "L09"
+        {
+            float inputs:intensity = 30000
+            float inputs:radius = 0.3
+            double3 xformOp:translate = (-15.0, 7.0, 2.6)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+        def DiskLight "L10"
+        {
+            float inputs:intensity = 30000
+            float inputs:radius = 0.3
+            double3 xformOp:translate = (-11.0, -9.0, 2.6)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+        def DiskLight "L11"
+        {
+            float inputs:intensity = 30000
+            float inputs:radius = 0.3
+            double3 xformOp:translate = (-11.0, -5.0, 2.6)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+        def DiskLight "L12"
+        {
+            float inputs:intensity = 30000
+            float inputs:radius = 0.3
+            double3 xformOp:translate = (-11.0, -1.0, 2.6)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+        def DiskLight "L13"
+        {
+            float inputs:intensity = 30000
+            float inputs:radius = 0.3
+            double3 xformOp:translate = (-11.0, 3.0, 2.6)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+        def DiskLight "L14"
+        {
+            float inputs:intensity = 30000
+            float inputs:radius = 0.3
+            double3 xformOp:translate = (-11.0, 7.0, 2.6)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+        def DiskLight "L15"
+        {
+            float inputs:intensity = 30000
+            float inputs:radius = 0.3
+            double3 xformOp:translate = (-7.0, -9.0, 2.6)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+        def DiskLight "L16"
+        {
+            float inputs:intensity = 30000
+            float inputs:radius = 0.3
+            double3 xformOp:translate = (-7.0, -5.0, 2.6)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+        def DiskLight "L17"
+        {
+            float inputs:intensity = 30000
+            float inputs:radius = 0.3
+            double3 xformOp:translate = (-7.0, -1.0, 2.6)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+        def DiskLight "L18"
+        {
+            float inputs:intensity = 30000
+            float inputs:radius = 0.3
+            double3 xformOp:translate = (-7.0, 3.0, 2.6)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+        def DiskLight "L19"
+        {
+            float inputs:intensity = 30000
+            float inputs:radius = 0.3
+            double3 xformOp:translate = (-7.0, 7.0, 2.6)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+        def DiskLight "L20"
+        {
+            float inputs:intensity = 30000
+            float inputs:radius = 0.3
+            double3 xformOp:translate = (-3.0, -9.0, 2.6)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+        def DiskLight "L21"
+        {
+            float inputs:intensity = 30000
+            float inputs:radius = 0.3
+            double3 xformOp:translate = (-3.0, -5.0, 2.6)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+        def DiskLight "L22"
+        {
+            float inputs:intensity = 30000
+            float inputs:radius = 0.3
+            double3 xformOp:translate = (-3.0, -1.0, 2.6)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+        def DiskLight "L23"
+        {
+            float inputs:intensity = 30000
+            float inputs:radius = 0.3
+            double3 xformOp:translate = (-3.0, 3.0, 2.6)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+        def DiskLight "L24"
+        {
+            float inputs:intensity = 30000
+            float inputs:radius = 0.3
+            double3 xformOp:translate = (-3.0, 7.0, 2.6)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+        def DiskLight "L25"
+        {
+            float inputs:intensity = 30000
+            float inputs:radius = 0.3
+            double3 xformOp:translate = (1.0, -9.0, 2.6)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+        def DiskLight "L26"
+        {
+            float inputs:intensity = 30000
+            float inputs:radius = 0.3
+            double3 xformOp:translate = (1.0, -5.0, 2.6)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+        def DiskLight "L27"
+        {
+            float inputs:intensity = 30000
+            float inputs:radius = 0.3
+            double3 xformOp:translate = (1.0, -1.0, 2.6)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+        def DiskLight "L28"
+        {
+            float inputs:intensity = 30000
+            float inputs:radius = 0.3
+            double3 xformOp:translate = (1.0, 3.0, 2.6)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+        def DiskLight "L29"
+        {
+            float inputs:intensity = 30000
+            float inputs:radius = 0.3
+            double3 xformOp:translate = (1.0, 7.0, 2.6)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+    }
+
+    def Cube "GroundCollider" (
+        doc = "Invisible floor collider at the scanned floor height (z -0.005): covers what the scan never saw, e.g. under the removed robots."
+        prepend apiSchemas = ["PhysicsCollisionAPI"]
+    )
+    {
+        double size = 1
+        token visibility = "invisible"
+        double3 xformOp:translate = (-7.9, 0.4, -0.055)
+        double3 xformOp:scale = (30, 26, 0.1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    def Xform "WarehouseLook" (
+        doc = "Visuals: the measured point cloud as 3D Gaussians (tools/cloud_to_splat.py -> 3DGRUT transcode -> NuRec USDZ), the NVIDIA NuRec / World Labs / Niantic split."
+        prepend references = @../work/warehouse_splat_nurec.usdz@
+    )
+    {
+        double3 xformOp:translate = (-7.908, 0.403, 1.357)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Xform "Warehouse" (
+        prepend references = @../Issac_미융파_isaacsim_ros공유/미융파_isaacsim_ros공유/mp_matterpak_-ITP-RnD/warehouse_itp_rebuilt.usd@
+    )
+    {
+        token visibility = "invisible"
+    }
+
+    def Xform "FFW_SG2" (
+        prepend references = @../assets/robots/FFW/FFW_SG2_real.usda@
+    )
+    {
+        double3 xformOp:translate = (-7.0, 3.5, 0.0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+}

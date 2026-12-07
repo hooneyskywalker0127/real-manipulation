@@ -1,0 +1,73 @@
+#usda 1.0
+(
+    customLayerData = {
+        dictionary renderSettings = {
+            int "rtx:directLighting:sampledLighting:samplesPerPixel" = 8
+            bool "rtx:material:enableRefraction" = 0
+            bool "rtx:matteObject:visibility:secondaryRays" = 1
+            bool "rtx:post:histogram:enabled" = 0
+            bool "rtx:post:registeredCompositing:invertColorCorrection" = 1
+            bool "rtx:post:registeredCompositing:invertToneMap" = 1
+            int "rtx:post:tonemap:op" = 2
+            bool "rtx:raytracing:fractionalCutoutOpacity" = 0
+            string "rtx:rendermode" = "RaytracedLighting"
+        }
+    }
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+    doc = """The warehouse the NVIDIA NuRec way: what is seen = the scan as 3D Gaussians (work/warehouse_splat_nurec.usdz,
+    1.5 cm, scanned robots removed); what collides = exact floor/ceiling/walls/pillars (maps/warehouse_clean.usda) and every
+    scanned object as 4 cm voxels (maps/warehouse_voxels.usd), both hidden. AI Worker FFW-SG2 with real-robot sensors."""
+)
+
+def Xform "World"
+{
+    def PhysicsScene "PhysicsScene"
+    {
+        vector3f physics:gravityDirection = (0, 0, -1)
+        float physics:gravityMagnitude = 9.81
+    }
+
+    def DomeLight "DomeLight"
+    {
+        float inputs:intensity = 1000
+    }
+
+    def Xform "Look" (
+        prepend references = @../work/warehouse_splat_nurec.usdz@
+    )
+    {
+        double3 xformOp:translate = (-7.908, 0.403, 1.357)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Xform "Structure" (
+        prepend references = @../maps/warehouse_clean.usda@
+    )
+    {
+        token visibility = "invisible"
+        over "Map"
+        {
+            over "Shelves" (active = false) {}
+            over "Tables" (active = false) {}
+            over "Boxes" (active = false) {}
+            over "Clutter" (active = false) {}
+        }
+    }
+
+    def Xform "Contents" (
+        prepend references = @../maps/warehouse_voxels.usd@
+    )
+    {
+        token visibility = "invisible"
+    }
+
+    def Xform "FFW_SG2" (
+        prepend references = @../assets/robots/FFW/FFW_SG2_real.usda@
+    )
+    {
+        double3 xformOp:translate = (-7.0, 3.5, 0.0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+}

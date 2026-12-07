@@ -1,0 +1,28 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+    doc = """warehouse_ffw_sg2_task.usda plus the bin the object is put into (the put-in-the-bin tasks). Kept apart so the
+    put-back tasks see the desk they were built on: with the bin beside it, 'cardboard box' alone took the bin too."""
+    subLayers = [
+        @./warehouse_ffw_sg2_task.usda@
+    ]
+)
+
+over "World"
+{
+    # the small bin the object goes into: Isaac Sim's small_KLT (0.198 x 0.296 x 0.146 m, rigid, hollow colliders),
+    # standing on the desk to the LEFT of the object, long side away from the robot (base frame (0.58, 0.00)): inside
+    # the right arm's reach and wholly in the head camera's picture. On the right (y -0.40) it took the side the
+    # right hand comes in from: the collision filter dropped those grasps and only a top-down pinch on the cap was
+    # left, which knocked the bottle over (bottle_bin v1)
+    def Xform "Bin" (
+        prepend references = @../assets/nvidia/Isaac/5.1/Isaac/Props/KLT_Bin/small_KLT.usd@
+    )
+    {
+        double3 xformOp:translate = (-2.10, -2.87, 0.834)
+        float xformOp:rotateZ = 90
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+    }
+}

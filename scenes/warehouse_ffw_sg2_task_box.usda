@@ -1,0 +1,43 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+    doc = """The grasp task with a cardboard box in place of the bottle, same spot on the desk: NVIDIA DigitalTwin
+    Warehouse/Shipping/Cardboard_Boxes/Long_A/LongBox_A01_8x16x8cm (asset server, tools/fetch_asset.py), authored in cm
+    (metersPerUnit 0.01) hence the 0.01 scale. Turned 90 deg so its 8 cm side faces the robot (16 cm across is past the
+    RH-P12-RN's ~10.7 cm opening). 0.25 kg like the bottle; box collider of the asset's measured 0.080 x 0.156 x 0.080 m."""
+    subLayers = [
+        @./warehouse_ffw_sg2_task.usda@
+    ]
+)
+
+over "World"
+{
+    over "Target"
+    {
+        over "Visual" (active = false) {}
+        over "Collider" (active = false) {}
+
+        def Xform "BoxVisual" (
+            prepend references = @../assets/nvidia/DigitalTwin/Assets/Warehouse/Shipping/Cardboard_Boxes/Long_A/LongBox_A01_8x16x8cm_PR_NVD_01.usd@
+        )
+        {
+            float xformOp:rotateZ = 90
+            float3 xformOp:scale = (0.01, 0.01, 0.01)
+            uniform token[] xformOpOrder = ["xformOp:rotateZ", "xformOp:scale"]
+        }
+
+        def Cube "BoxCollider" (
+            prepend apiSchemas = ["PhysicsCollisionAPI"]
+        )
+        {
+            double size = 1
+            token visibility = "invisible"
+            double3 xformOp:translate = (0, 0, 0.04)
+            float xformOp:rotateZ = 90
+            float3 xformOp:scale = (0.080, 0.156, 0.080)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ", "xformOp:scale"]
+        }
+    }
+}

@@ -1,0 +1,14 @@
+24a25
+> from launch_ros.actions import Node
+32c33
+<         launch_arguments={'camera_model': 'zedm'}.items()
+---
+>         launch_arguments={'camera_model': 'zedm', 'publish_map_tf': 'false', 'publish_tf': 'false'}.items()
+38a40,44
+>     # URDF mounts the ZED as zedm_camera_link (on head_link2); the ZED driver names its frames zed_*
+>     zed_mount_tf = Node(
+>         package='tf2_ros', executable='static_transform_publisher',
+>         arguments=['0', '0', '0', '0', '0', '0', 'zedm_camera_link', 'zed_camera_link'])
+> 
+39a46
+>         zed_mount_tf,

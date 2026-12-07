@@ -158,3 +158,24 @@ cython_debug/
 #  and can be added to the global gitignore or merged into this file.  For a more nuclear
 #  option (not recommended) you can uncomment the following to ignore the entire idea folder.
 #.idea/
+
+# ---- real-manipulation ----
+# run outputs, logs, large or third-party assets (see README "이 레포에 포함되지 않은 것")
+work/
+logs/
+assets/
+Issac_*/
+*.bak*
+tools/__pycache__/
+# site data that is not ours to publish: facility maps and the scene graph
+maps/
+scene_graph_*/
+# local field notes with site network details and working logs (kept on the PC only)
+status.md
+manual.md
+AIW_현장_체크리스트.txt
+docs/manual.md
+docs/plan.md
+docs/plan_3day.md
+docs/teleop_data_plan.md
+docs/fetch_nav_pipeline.md

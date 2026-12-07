@@ -1,0 +1,25 @@
+{
+ "name": "Water Bottle",
+ "english_query": "water bottle",
+ "saved": "2026-12-04",
+ "note": "NOT taught by hand: computed from the scene-graph position (3.28, -0.98) so that the object is 0.60 m ahead and 0.13 m right of a robot facing north (the offsets that worked for 리챔). The camera-guided correction does the rest. 12/04: moved 0.10 m back from (3.15, -1.58): the drive kept arriving 0.48-0.57 m from the bottle, the correction only drives forward, and the side grasp on the body plans at 0.57 m but not at 0.53 m. Run with GRASP_Z_FRAC=0.30,0.65 MINPX=1000. 12/07: grasp_z_frac is read by fetch_plan.sh (fingertips at 30-65% of the seen height: the body, not the neck). horiz_deg 45: never from above (user, 12/07). square_deg 10: approach and fingers within 10 deg of level and the bottle centred between the fingers (12/07: a skew grasp pushed it away).",
+ "map": "maps/aiw_261202/map_glim_desk.yaml",
+ "base_pose_lidar_match": {
+  "x": 3.2,
+  "y": -1.68,
+  "yaw_deg": 90.0,
+  "score": null
+ },
+ "object_in_base_link": {
+  "x": 0.602,
+  "y": -0.131,
+  "z": null
+ },
+ "object_in_scene_graph": {
+  "x": 3.28,
+  "y": -0.98
+ },
+ "grasp_z_frac": "0.30,0.65",
+ "horiz_deg": 45,
+ "square_deg": 10
+}

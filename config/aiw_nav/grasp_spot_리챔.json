@@ -1,0 +1,43 @@
+{
+ "name": "리챔",
+ "english_query": "Yellow-Lidded Container",
+ "saved": "2026-12-04",
+ "note": "base_link pose in the map frame where the pick plan (SEND=0) succeeded. Use as the Nav2 goal for the fine approach. 12/07: vert_deg 45 = taken from above only (user: the vertical grasp of the first run is the one to use).",
+ "map": "maps/aiw_261202/map_glim_desk.yaml (same coordinates as map_glim)",
+ "base_pose_lidar_match": {
+  "x": 1.98,
+  "y": -1.59,
+  "yaw_deg": 100.0,
+  "score": 0.932
+ },
+ "base_pose_amcl": {
+  "x": 1.972,
+  "y": -1.421,
+  "yaw_deg": 87.2
+ },
+ "object_in_base_link": {
+  "x": 0.602,
+  "y": -0.131,
+  "z": 0.871
+ },
+ "object_in_map_from_lidar_pose": {
+  "x": 2.004,
+  "y": -0.974,
+  "z": 0.871
+ },
+ "object_in_scene_graph": {
+  "x": 1.962,
+  "y": -0.891
+ },
+ "posture": {
+  "lift_joint": -0.23,
+  "head_joint1": 0.549,
+  "head_joint2": 0.0
+ },
+ "plan_runs": {
+  "work/aiw/real_yellow_1": "no limit: ok, top-down grasp",
+  "work/aiw/real_yellow_3": "HORIZ_DEG=45: ok, -39 deg",
+  "work/aiw/real_yellow_2": "HORIZ_DEG=15: failed (4 grasps, all hit the object)"
+ },
+ "vert_deg": 45
+}

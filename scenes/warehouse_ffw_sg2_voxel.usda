@@ -1,0 +1,45 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+    doc = """The warehouse as built from the scan with nothing left out: exact floor, ceiling, walls and pillars
+    (maps/warehouse_clean.usda) + everything else the scan saw as 4 cm coloured voxels (maps/warehouse_voxels.usd),
+    all static colliders; the three scanned robots removed. AI Worker FFW-SG2 with real-robot sensors."""
+)
+
+def Xform "World"
+{
+    def PhysicsScene "PhysicsScene"
+    {
+        vector3f physics:gravityDirection = (0, 0, -1)
+        float physics:gravityMagnitude = 9.81
+    }
+
+    def Xform "Structure" (
+        prepend references = @../maps/warehouse_clean.usda@
+    )
+    {
+        over "Map"
+        {
+            over "Shelves" (active = false) {}
+            over "Tables" (active = false) {}
+            over "Boxes" (active = false) {}
+            over "Clutter" (active = false) {}
+        }
+    }
+
+    def Xform "Contents" (
+        prepend references = @../maps/warehouse_voxels.usd@
+    )
+    {
+    }
+
+    def Xform "FFW_SG2" (
+        prepend references = @../assets/robots/FFW/FFW_SG2_real.usda@
+    )
+    {
+        double3 xformOp:translate = (-7.0, 3.5, 0.0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+}

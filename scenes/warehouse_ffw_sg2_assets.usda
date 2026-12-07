@@ -1,0 +1,44 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+    doc = """The warehouse rebuilt from NVIDIA assets at the measured places and sizes (maps/warehouse_assets.usda,
+    tools/build_asset_map.py) inside the exact floor/ceiling/walls/pillars (maps/warehouse_clean.usda). AI Worker FFW-SG2."""
+)
+
+def Xform "World"
+{
+    def PhysicsScene "PhysicsScene"
+    {
+        vector3f physics:gravityDirection = (0, 0, -1)
+        float physics:gravityMagnitude = 9.81
+    }
+
+    def Xform "Structure" (
+        prepend references = @../maps/warehouse_clean.usda@
+    )
+    {
+        over "Map"
+        {
+            over "Shelves" (active = false) {}
+            over "Tables" (active = false) {}
+            over "Boxes" (active = false) {}
+            over "Clutter" (active = false) {}
+        }
+    }
+
+    def Xform "Furnishing" (
+        prepend references = @../maps/warehouse_assets.usda@
+    )
+    {
+    }
+
+    def Xform "FFW_SG2" (
+        prepend references = @../assets/robots/FFW/FFW_SG2_real.usda@
+    )
+    {
+        double3 xformOp:translate = (-7.0, 3.5, 0.0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+}
