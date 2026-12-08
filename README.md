@@ -74,6 +74,7 @@ C-RADIO v3-B 가중치는 `~/.cache/torch/hub`에서 읽습니다.
 ```
 tools/            실행 스크립트 전부. 용도별 색인은 tools/README.md
   fetch_two.sh        두 물체 가져오기 (양팔)
+  put_in_box.sh       든 물체를 상자에 넣기
   fetch_plan.sh       한 물체 가져오기: 주행, 보정, 집기, 복귀
   fetch_nav.py        로봇 쪽: 씬 그래프 조회, 설 자리 선택, Nav2 주행
   aiw_pick_place.sh   집기 단계: C-RADIO → GraspGenX → cuRobo → 검사 → 실행
@@ -84,6 +85,7 @@ config/
   zed_depth.yaml      ZED 깊이 켜기
 scenes/           Isaac Sim 장면(.usda)
 robot_patches/    로봇의 ai_worker 저장소에 적용한 수정 (diff)
+robot_side/       로봇 안에만 있던 일회성 스크립트와 설정 (반납 전에 옮겨 온 그대로)
 docs/             실행 방식, Nav2 인터페이스, URDF와 토픽 대조, README 그림
 ```
 
@@ -131,7 +133,9 @@ bash tools/fetch_watch.sh <출력 파일>                          # 단계와 �
 | `STAND` | `auto` | `saved`면 물체 설정 파일에 저장된 자리를 씁니다 |
 | `MINPX` | `60` | C-RADIO 영역의 최소 픽셀. 실물은 `1000` |
 | `PRESENT` | `1` | 돌아온 뒤 팔을 앞으로 내밉니다 |
-| `TRIES` | `3` | 계획이 없거나 검사에서 거부되면 다른 후보 묶음으로 다시 시도하는 횟수 |
+| `TRIES` | `5` | 계획이 없거나 검사에서 거부되면 다른 후보 묶음으로 다시 시도하는 횟수. 다 실패하면 다른 설 자리로 옮깁니다 |
+| `BOX` | (없음) | `fetch_two.sh`에서 `1`: 돌아온 뒤 내미는 대신 앞의 상자에 넣습니다 |
+| `INIT_MIN_SCORE` | `0.75` | 출발할 때 라이다를 지도에 맞춘 점수의 최소값 |
 
 물체별 설정은 `config/aiw_nav/grasp_spot_<이름>.json`에 둡니다.
 
@@ -174,13 +178,39 @@ HOME_POSE="x y yaw" MINPX=1000 GO=1 SEND=1 HORIZ_DEG= SLOW=3 \
 영상의 실행은 첫 바퀴 명령부터 마지막까지 10분 54초가 걸렸습니다. 첫 물체를 못 집으면
 그대로 돌아오고, 두 번째를 못 집으면 첫 물체만 들고 돌아옵니다.
 
+### 가져와서 상자에 넣기 (tools/put_in_box.sh)
+
+`BOX=1`을 주면 두 물체를 들고 돌아온 뒤 내미는 대신, 책상 위에 놓인 상자에 하나씩 넣습니다.
+`HOME_POSE`는 상자를 바라보고 약 0.8 m 떨어진 자리로 줍니다.
+
+```bash
+BOX=1 HOME_POSE="x y yaw" MINPX=1000 GO=1 SEND=1 HORIZ_DEG= SLOW=3 \
+  ROBOT_SSH="ssh -p 2222 robotis@localhost" \
+  bash tools/fetch_two.sh "Water Bottle:r" "리챔:l"
+```
+
+```
+상자 앞 도착
+  → 카메라     C-RADIO가 'cardboard box'를 찾고, 상자 앞면이 몸 앞 0.62 m에 오게 돌고 다가갑니다
+  → cuRobo     상자 네 벽과 그 밑의 책상을 장애물로 두고, 든 물체를 손에 붙인 채 상자 위로 가는 경로
+  → 검사       팔이 어느 상자에도 닿지 않고, 든 물체가 벽 위를 지나며, 놓는 곳이 상자 안쪽일 것
+  → 실행       상자 위로 이동, 그리퍼 열기, 같은 길로 팔 접기 (팔 하나씩)
+```
+
+2026-12-08에 실물에서 한 번 실행했습니다. 상자 앞면이 몸 앞 0.55~0.67 m일 때 두 팔 모두 경로가
+나왔고(저장된 장면으로 계산), 물체는 상자 바닥에서 약 0.23 m 위에서 놓아 떨어뜨립니다.
+
 ### 알려진 한계
 
 - 영상마다 실물에서 한 번 실행한 결과입니다. 성공률을 재지 않았습니다.
 - Nav2는 목표에서 0.2 m 안팎에 멈춥니다. 물체를 팔 앞에 맞추는 일은 카메라 보정이
   합니다. 로봇은 후진하지 않으므로 처음부터 너무 가깝게 서면 그 거리 그대로 계획합니다.
 - 손에 든 물체는 손끝에서 상판까지의 기둥 하나로 봅니다. 다른 팔이 든 물체는 로봇
-  모델에 없습니다.
+  모델에 없습니다. 12/08 실행에서 왼팔이 리챔을 집을 때 오른손의 생수병에 닿았습니다(놓치지는
+  않았습니다).
+- 팔 경로가 나오는지는 설 자리와 카메라에 잡힌 물체 영역에 따라 갈립니다. 한 자리에서
+  경로가 안 나오면 물체 둘레의 다른 자리로 옮겨 다시 시도합니다(3곳까지). 미리 계산해서
+  되는 자리를 고르지는 않습니다.
 - 돌아와서 팔을 내미는 동작은 정해 둔 관절 자세 하나이고 cuRobo 계획이 아닙니다.
 - 2D 라이다와 머리 카메라가 못 보는 것(투명한 안전문의 손잡이 등)은 지도에 직접 칠해
   넣어야 합니다.
@@ -293,6 +323,7 @@ LG2 리더 팔로 SG2를 조종하는 텔레오퍼레이션 영상은 https://yo
 ```bash
 python3 tools/aiw_fetch_video.py  RUN_DIR FRONT_VIDEO OUT_DIR TITLE     # 물체 1개
 python3 tools/aiw_fetch2_video.py PREFIX  FRONT_VIDEO OUT_DIR TITLE     # 물체 2개 (PREFIX_1, PREFIX_2 두 실행)
+python3 tools/aiw_fetch2box_video.py PREFIX FRONT_VIDEO OUT_DIR TITLE   # 물체 2개 + 상자에 넣기 (자리를 옮겨 다시 시도한 실행 포함)
 python tools/aiw_explain_video.py RUN_DIR "문장" OUT_DIR TITLE          # 제자리 집어 옮기기
 ```
 
@@ -302,6 +333,7 @@ python tools/aiw_explain_video.py RUN_DIR "문장" OUT_DIR TITLE          # 제�
 |---|---|
 | `tools/README.md` | 스크립트 색인 (용도별) |
 | `docs/run_modes.md` | 실물에서 도는 두 방식과 네트워크 |
+| `docs/aiw_restore.md` | 로봇을 다시 받았을 때: 로봇 쪽 넣기(`tools/aiw_robot_setup.sh`), 켜는 순서, 마지막 실행, 알려진 문제 |
 | `docs/nav2_interface.md`, `docs/isaac_nav2_design.md` | Nav2 인터페이스와 Isaac 설계 |
 | `docs/robot_urdf_topics.md` | URDF와 `/joint_states`, TF, 컨트롤러, 센서 프레임 대조 |
 

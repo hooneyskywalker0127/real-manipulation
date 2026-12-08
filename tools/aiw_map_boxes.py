@@ -14,7 +14,7 @@ from PIL import Image
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAP = os.path.join(R, "maps", "aiw_261202", "map_glim_desk.yaml")
 RECTS = [("map_desk", 1.97, 3.60, -1.17, 0.83, None), ("map_rack", 0.80, 1.97, -0.65, 0.83, 1.8)]   # x0 x1 y0 y1 height
-GROW, KEEP, REACH, TILE, TALL = 0.12, 0.32, 1.3, 0.2, 1.8
+GROW, KEEP, REACH, TILE, TALL = float(os.environ.get("MAP_GROW", "0.12")), 0.32, 1.3, 0.2, 1.8
 x, y, yaw, top = float(sys.argv[1]), float(sys.argv[2]), math.radians(float(sys.argv[3])), float(sys.argv[4])
 c, s = math.cos(yaw), math.sin(yaw)
 to_base = lambda px, py: ((px - x) * c + (py - y) * s, -(px - x) * s + (py - y) * c)

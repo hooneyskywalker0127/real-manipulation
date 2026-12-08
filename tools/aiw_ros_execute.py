@@ -46,6 +46,10 @@ def main():
     ap.add_argument("--send", action="store_true")
     # --slow k: play the same path k times slower (first runs on the real arm); the path itself is unchanged
     ap.add_argument("--slow", type=float, default=1.0)
+    # --plain: no pick in this trajectory (tools/aiw_put_in_box.py: carry over the box, open, fold back): every row in
+    # one goal, no gripper check; the start is compared on the arm joints only (a gripper holding something stands short
+    # of its closed command)
+    ap.add_argument("--plain", action="store_true")
     a = ap.parse_args()
     tr = json.load(open(a.trajectory))
     fps = float(tr.get("fps", 60)) / a.slow
@@ -62,7 +66,7 @@ def main():
     node.create_subscription(JointState, "/joint_states", lambda m: cur.update(zip(m.name, m.position)), 10)
     while not all(j in cur for j in JOINTS):
         rclpy.spin_once(node, timeout_sec=0.1)
-    off = {j: abs(cur[j] - v) for j, v in zip(JOINTS, rows[0])}
+    off = {j: abs(cur[j] - v) for j, v in list(zip(JOINTS, rows[0]))[:7 if a.plain else 8]}
     worst = max(off, key=off.get)
     print(f"[aiw_ros_execute] largest start offset {worst} {off[worst]:.3f} rad")
     if off[worst] > START_TOL:
@@ -88,6 +92,8 @@ def main():
             print("[aiw_ros_execute] STOPPED: the controller did not finish that segment; nothing more is sent", flush=True)
             node.destroy_node(); rclpy.shutdown(); raise SystemExit(4)
 
+    if a.plain:
+        run(rows, "all rows"); node.destroy_node(); rclpy.shutdown(); return
     g = [r[-1] for r in rows]
     close = max(g)
     i_close = g.index(close)                               # the gripper command reaches closed here

@@ -104,6 +104,7 @@ ap.add_argument('--expect', action='store_true', help='print where the scene gra
 ap.add_argument('--seen', type=float, nargs=2, metavar=('FX', 'FY'), help='object seen at FX FY in base_link now (camera): use its map position')
 ap.add_argument('--stand', type=float, help='pick a grasp stand: object at (--dist, --ty) from the base when the base has closed in from STAND m; '
                 'the base rectangle must be clear of obstacle cells at both; prints STAND x y yaw_deg')
+ap.add_argument('--avoid', default='', help='--stand: skip stands facing within 25 deg of these yaws (deg, comma separated): stands already tried')
 ap.add_argument('--setpose', type=float, nargs=3, metavar=('X', 'Y', 'YAW_DEG'), help='set the AMCL pose (no motion)')
 ap.add_argument('--align', type=float, nargs=4, metavar=('FX', 'FY', 'TX', 'TY'), help='object seen at FX FY (base_link) should be at TX TY: turn + short drive')
 ap.add_argument('--pose', type=float, nargs=3, metavar=('X', 'Y', 'YAW_DEG'), help='drive to this map pose (a saved grasp spot) instead of an approach pose')
@@ -181,6 +182,7 @@ at = lambda d, yaw: (ox - (d * math.cos(yaw) - a.ty * math.sin(yaw)), oy - (d * 
 best = None; n_clear = 0
 for k in range(36):
     yaw = k * math.pi / 18; gx, gy = at(far, yaw)
+    if any(abs((math.degrees(yaw) - float(v) + 180) % 360 - 180) < 25 for v in a.avoid.split(',') if v): continue
     cost = max(n.foot_cost(gx, gy, yaw), n.foot_cost(*at(a.dist, yaw), yaw))
     if cost >= 100: continue
     n_clear += 1; L = n.compute(start, (gx, gy, yaw))

@@ -9,9 +9,14 @@
 | 파일 | 하는 일 |
 |---|---|
 | `fetch_two.sh` | 두 물체를 한 번에. 물체마다 팔을 지정해 `fetch_plan.sh`를 두 번 부릅니다 |
+| `put_in_box.sh` | 든 물체를 앞에 있는 상자에 넣기. 상자 앞에서 자리 보정, 팔마다 계획·검사·실행 (`fetch_two.sh`의 `BOX=1`이 부릅니다) |
+| `aiw_put_in_box.py` | 든 물체를 붙인 채 상자 벽을 넘어가 놓고 팔을 접는 경로를 cuRobo로 계획합니다 |
 | `fetch_plan.sh` | 한 물체의 전체 흐름. 설 자리 선택, 카메라 보정, 집기, 복귀, 내밀기 |
 | `fetch_nav.py` | (로봇) 씬 그래프 조회, 설 자리 선택(`--stand`), 카메라 보정(`--align`), Nav2 주행, 예상 위치(`--expect`) |
 | `fetch_watch.sh` | 실행 중인 가져오기의 단계와 실패 줄만 한 줄씩 보여 줍니다 |
+| `aiw_robot_setup.sh` | 로봇 쪽 파일 넣기. 그냥 돌리면 로봇과 레포가 같은지 확인만, `APPLY=1`이면 복사와 설치 |
+| `aiw_arm_to.py` | (로봇) 한 팔을 정해 둔 관절 경유점으로 천천히 올리거나 내립니다 |
+| `cam_page.py` | (로봇) 머리 카메라를 웹 페이지(8099)로 보여 줍니다 |
 | `posture.py` | (로봇) 리프트와 머리 자세. 리프트는 -0.23 m 아래로 내리지 않습니다 |
 | `aiw_grab_scan.py`, `aiw_lidar_match.py` | 라이다 한 장을 지도에 맞춰 로봇의 실제 위치를 구합니다 |
 | `aiw_map_boxes.py` | Nav2 지도의 책상, 랙, 벽, 로봇 뒤 금지 구역을 팔 계획용 장애물 상자로 |
@@ -52,6 +57,7 @@
 | 파일 | 하는 일 |
 |---|---|
 | `aiw_fetch_video.py`, `aiw_fetch2_video.py` | 가져오기 한 번(물체 1개 / 2개)의 설명 영상 |
+| `aiw_fetch2box_video.py` | 두 물체를 가져와 상자에 넣는 실행의 설명 영상 (다른 자리로 옮겨 재시도한 장면, 상자 단계 포함) |
 | `aiw_bag_extract.py` | (로봇) 실행 중 녹화한 bag에서 영상에 필요한 것만 추출 |
 | `aiw_explain_video.py` | 제자리 집어 옮기기의 설명 영상 |
 | `aiw_nav_record.py`, `aiw_nav_video.py`, `aiw_nav_videos.sh` | 시뮬레이션 Nav2 주행 영상 |

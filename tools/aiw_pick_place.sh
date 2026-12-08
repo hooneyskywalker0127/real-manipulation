@@ -169,7 +169,7 @@ PY
 if [ "$SOURCE" != isaac ]; then export ARM_SIDE=$SIDE MIN_APPROACH=${MIN_APPROACH:-0.15}; fi   # the real arm: its own side only, full stand-off only
 NUM_GRASPS=${NUM_GRASPS:-$([ "$SOURCE" = isaac ] && echo 200 || echo 1000)}; TOPK=${TOPK:-$([ "$SOURCE" = isaac ] && echo 80 || echo 400)}
 PLAN_OK=0
-for try in $(seq 1 ${TRIES:-$([ "$SOURCE" = isaac ] && echo 1 || echo 3)}); do
+for try in $(seq 1 ${TRIES:-$([ "$SOURCE" = isaac ] && echo 1 || echo 5)}); do
   seed=$(( ${SEED:-0} + try - 1 ))
   say "5. GraspGenX + cuRobo (try $try, seed $seed)"
   rm -f "$RUN/trajectory.json"; sed -i '/^\[check\]/d' "$RUN/run.log"
