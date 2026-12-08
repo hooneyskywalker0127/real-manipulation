@@ -1172,6 +1172,6 @@ Video: {TITLE}.mp4 (1920x1080, 30 fps, ~{dur(OUT):.0f} s)
 
 {DESC}"""
 yt = os.path.join(OUT_DIR, CFG.get("youtube_txt", "youtube_title_description_box.txt"))
-open(yt, "w").write(TXT)
+open(yt, "w").write(TXT.replace("->", "\u2192").replace("<", "").replace(">", ""))   # YouTube refuses angle brackets in a description
 print(f"[fetch2box_video] {OUT} ({dur(OUT):.1f} s)")
 print(f"[fetch2box_video] {yt}: description {len(DESC.strip())} characters" + ("  ** OVER 5000 **" if len(DESC.strip()) >= 5000 else ""))

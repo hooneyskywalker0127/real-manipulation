@@ -907,6 +907,6 @@ Chapters
 
 #ROS2 #robotics #manipulation #mobilemanipulation #bimanual #AIWorker #ROBOTIS #NVIDIA #Nav2 #scenegraph #cuRobo #GraspGen #CRADIO #languagegrounding #grasping
 """
-open(os.path.join(OUT_DIR, CFG.get("youtube_txt", "youtube_title_description_two_objects.txt")), "w").write(TXT)
+open(os.path.join(OUT_DIR, CFG.get("youtube_txt", "youtube_title_description_two_objects.txt")), "w").write(TXT.replace("->", "\u2192").replace("<", "").replace(">", ""))   # YouTube refuses angle brackets in a description
 print(f"[fetch2_video] {OUT} ({dur(OUT):.1f} s)")
 print("[fetch2_video] " + os.path.join(OUT_DIR, CFG.get("youtube_txt", "youtube_title_description_two_objects.txt")))
