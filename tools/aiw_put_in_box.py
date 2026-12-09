@@ -11,6 +11,8 @@
 # forearm-level hand of tools/aiw_present.py); a candidate that takes an arm joint to its limit is skipped.
 # FACE_ONLY=1: only print "BOXFACE x y" (the box's near wall and its middle across, base_link) and exit -- what
 # tools/put_in_box.sh aligns the base on. SHIFT_X=d: offline what-if, as if the robot stood d m closer to the box.
+# HANDS_ONLY=grasped: offline comparison, only the hand as it grasped (turned about the vertical) is tried
+# (tools/put_in_box_sweep.sh runs both over a range of SHIFT_X).
 import argparse, json, logging, os, re, subprocess, sys
 import numpy as np, yaml
 
@@ -127,6 +129,8 @@ yoff = a.y_off if a.y_off is not None else (0.10 if SIDE == "l" else -0.10)
 rz = lambda d: np.array([[np.cos(np.radians(d)), -np.sin(np.radians(d)), 0], [np.sin(np.radians(d)), np.cos(np.radians(d)), 0], [0, 0, 1]])
 _, Rp = fk([0, 0, 0, -1.57, 0, 0, 0])
 hands = [(f"as grasped, turned {d} deg", rz(d) @ Rg) for d in (0, 45, -45)] + [(f"forearm level, rolled {d} deg", Rp @ rz(d)) for d in (0, 90, -90, 180)]
+if os.environ.get("HANDS_ONLY") == "grasped":
+    hands = hands[:3]
 col = local - [0.0, 0.0, 0.12]                                   # the held column from the fingertips, tool frame
 LIM = planner.kinematics.get_joint_limits().position.detach().cpu().numpy().reshape(2, -1)
 task, traj, used = PickAndDropInBinTask(), None, None
