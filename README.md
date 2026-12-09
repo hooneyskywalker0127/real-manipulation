@@ -9,13 +9,13 @@ cuRobo가 팔 경로를 계획합니다. 같은 집기 코드가 Isaac Sim의 �
 
 ### ▶ 실물 시연 영상 (YouTube)
 
-[![한 문장으로 두 물체를 양손에 들고 돌아오는 실물 시연 영상 재생](docs/thumb_two_objects.jpg)](https://youtu.be/gk8a6tefPtQ)
+[![두 물체를 가져와 책상 위 상자에 넣는 실물 시연 영상 재생](docs/thumb_two_in_box.jpg)](https://youtu.be/jHoo7jML0oQ)
 
-위 이미지를 누르면 YouTube에서 재생됩니다 — https://youtu.be/gk8a6tefPtQ
+위 이미지를 누르면 YouTube에서 재생됩니다 — https://youtu.be/jHoo7jML0oQ
 
-"Bring me the water bottle and the yellow-lidded container." 한 문장으로 생수병을 오른손에,
-리챔 통을 왼손에 집어 들고 돌아와 내미는 장면입니다. 주행부터 끝까지 원격 조종은
-없습니다. 실물에서 한 번 실행한 결과이고, 성공률을 잰 것이 아닙니다.
+생수병을 오른손에, 리챔 통을 왼손에 집어 들고 돌아와 책상 위 상자에 하나씩 넣는 장면입니다.
+주행부터 끝까지 원격 조종은 없습니다. 실물에서 한 번 실행한 결과이고, 성공률을 잰 것이
+아닙니다. 양손에 들고 돌아와 내미는 영상은 https://youtu.be/gk8a6tefPtQ 에 있습니다.
 
 전체 영상 목록: https://www.youtube.com/playlist?list=PLVqA_-hWVQS8
 
@@ -179,6 +179,8 @@ HOME_POSE="x y yaw" MINPX=1000 GO=1 SEND=1 HORIZ_DEG= SLOW=3 \
 그대로 돌아오고, 두 번째를 못 집으면 첫 물체만 들고 돌아옵니다.
 
 ### 가져와서 상자에 넣기 (tools/put_in_box.sh)
+
+[![두 물체를 가져와 상자에 넣기](docs/thumb_two_in_box.jpg)](https://youtu.be/jHoo7jML0oQ)
 
 `BOX=1`을 주면 두 물체를 들고 돌아온 뒤 내미는 대신, 책상 위에 놓인 상자에 하나씩 넣습니다.
 `HOME_POSE`는 상자를 바라보고 약 0.8 m 떨어진 자리로 줍니다.
