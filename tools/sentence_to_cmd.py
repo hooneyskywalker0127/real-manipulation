@@ -3,9 +3,10 @@
 #   python tools/sentence_to_cmd.py "Bring me the water bottle and the yellow-lidded container, and put them in the box."
 #   -> BOX=1 HOME_POSE="-0.32 -2.55 174" bash tools/fetch_two.sh "Water Bottle:r" "리챔:l"
 #   python tools/sentence_to_cmd.py --check      the sentences below against the commands they must give
-# A local LLM (Kakao Kanana 1.5 2.1B, MODEL=...) only picks which scene-graph objects the sentence names, in the order named, and
-# whether they go into the box. The rest is fixed here: the object named first is taken with the right arm, the second
-# with the left; the stand in front of the box is BOX_POSE (the box is not in the scene graph or the map).
+# A local LLM (Kakao Kanana 1.5 2.1B, MODEL=...) only says which scene-graph objects the sentence names, in the order named, and
+# where they are to end up: with the person, in the box, or anywhere else (then nothing is run). The rest is
+# fixed here: the object named first is taken with the right arm, the second with the left; the stand in front of
+# the box is BOX_POSE (the box is not in the scene graph or the map).
 # Added 2026-12-15, after the real runs of 12/04-12/08: those were started by typing the command itself.
 import glob, json, os, re, sys
 
@@ -35,18 +36,28 @@ def ask(sentence, objs):
         _llm = (tok, AutoModelForCausalLM.from_pretrained(MODEL, torch_dtype=torch.bfloat16, device_map="cuda"))
     tok, model = _llm
     lst = "\n".join(f"- {n}" + (f" (also called: {q})" if q and q.lower() != n.lower() else "") for n, q in objs.items())
-    msg = [{"role": "system", "content": "You turn a request to a robot into JSON. Reply with JSON only."},
-           {"role": "user", "content":
-            f"Objects on the desk:\n{lst}\n\nRequest: {sentence}\n\n"
-            'Reply {"objects": [...], "box": true or false}. "objects": the objects the request asks for, in the order '
-            "they are named, each copied character for character from the list (the part before any parenthesis; never "
-            "translate a name); an object that is not "
-            'in the list is written as "UNKNOWN". "box": true only if the request says to put them into a box.'}]
+    # three worked examples (objects that are not on the desk here) show the form: one pair for each thing the request
+    # names, "UNKNOWN" for a thing that is not in the list, and where the objects are to end up
+    rules = ('Reply {"objects": [{"said": ..., "name": ...}, ...], "to": "person" or "box" or "other"}.\n'
+             '"objects": one pair for each object the request names, in the order named; add no others and leave none out. '
+             '"said": the words the request uses for it. "name": its name copied character for character from the list, '
+             'without the parenthesis, never translated; "UNKNOWN" if the list has no such thing (do not pick the most similar one).\n'
+             '"to": where the objects are to end up. "person": brought or fetched to the person who asks. "box": put into '
+             'the box. "other": anywhere else (back down where it was, a bin, a shelf...) or a request that is not about '
+             "moving objects.")
+    desk = "Objects on the desk:\n- Red Mug\n- 가위 (also called: Scissors)\n- Glue Stick\n\nRequest: "
+    shots = [("Bring me the scissors and a fork.", '{"objects": [{"said": "the scissors", "name": "가위"}, {"said": "a fork", "name": "UNKNOWN"}], "to": "person"}'),
+             ("빨간 머그컵 가져다 줘.", '{"objects": [{"said": "빨간 머그컵", "name": "Red Mug"}], "to": "person"}'),
+             ("Put the glue stick and the mug in the box.", '{"objects": [{"said": "the glue stick", "name": "Glue Stick"}, {"said": "the mug", "name": "Red Mug"}], "to": "box"}')]
+    msg = [{"role": "system", "content": "You turn a request to a robot into JSON. Reply with JSON only."}]
+    for q, ans in shots:
+        msg += [{"role": "user", "content": desk + q + "\n\n" + rules}, {"role": "assistant", "content": ans}]
+    msg.append({"role": "user", "content": f"Objects on the desk:\n{lst}\n\nRequest: {sentence}\n\n" + rules})
     ids = tok.apply_chat_template(msg, add_generation_prompt=True, return_tensors="pt").to("cuda")
-    out = tok.decode(model.generate(ids, max_new_tokens=80, do_sample=False)[0][ids.shape[1]:], skip_special_tokens=True)
+    out = tok.decode(model.generate(ids, max_new_tokens=200, do_sample=False)[0][ids.shape[1]:], skip_special_tokens=True)
     m = re.search(r"\{.*\}", out, re.S)
-    if not m: raise SystemExit(f"STOP: the model did not answer in JSON: {out!r}")
-    return json.loads(m.group(0))
+    try: return json.loads(m.group(0))
+    except (AttributeError, ValueError): raise SystemExit(f"STOP: the model did not answer in JSON: {out!r}")
 
 
 def command(sentence):
@@ -54,15 +65,21 @@ def command(sentence):
     a = ask(sentence, objs)
     # the model's answer is not trusted: every name must be a scene-graph name (or that object's English name, which
     # the model sometimes copies instead), and there are one or two of them
+    if a.get("to") not in ("person", "box"):
+        raise SystemExit(f"STOP: this pipeline only brings objects to the person or puts two into the box; the model read something else ({a})")
+    box = a["to"] == "box"
     key = {n.lower(): n for n in objs} | {q.lower(): n for n, q in objs.items() if q}
-    got = [key.get(str(o).lower(), o) for o in a.get("objects", [])]
+    pairs = a.get("objects", [])
+    if not all(isinstance(o, dict) and "name" in o for o in pairs):
+        raise SystemExit(f"STOP: the model did not give a name for each object ({a})")
+    got = [key.get(str(o["name"]).split(" (")[0].strip().lower(), o["name"]) for o in pairs]   # "name (also called: ...)" copied whole
     bad = [o for o in got if o not in objs]
     if bad or not 1 <= len(got) <= 2 or len(set(got)) != len(got):
         raise SystemExit(f"STOP: cannot run this sentence (model said {a}); it needs one or two different objects from the scene graph")
     if len(got) == 1:
-        if a.get("box"): raise SystemExit("STOP: putting ONE object into the box is not a run this pipeline has (tools/fetch_two.sh BOX=1 takes two)")
+        if box: raise SystemExit("STOP: putting ONE object into the box is not a run this pipeline has (tools/fetch_two.sh BOX=1 takes two)")
         return f'SIDE=r bash tools/fetch_plan.sh "{got[0]}"'
-    pre = f'BOX=1 HOME_POSE="{BOX_POSE}" ' if a.get("box") else ""
+    pre = f'BOX=1 HOME_POSE="{BOX_POSE}" ' if box else ""
     return f'{pre}bash tools/fetch_two.sh "{got[0]}:r" "{got[1]}:l"'
 
 
@@ -77,6 +94,8 @@ CHECK = [  # the first line is the 12/08 run: its sentence and the command that 
     ("Fetch the blue spray bottle and the paper cup.", 'bash tools/fetch_two.sh "Blue Spray Bottle:r" "White Paper Cup:l"'),
     ("Bring me the hammer.", None),                                  # not in the scene graph -> must stop
     ("Bring me the water bottle, the pringles can and the tape measure.", None),   # three objects -> must stop
+    ("Pick up the bottle on the desk and put it back down.", None),              # another task -> must stop
+    ("Pick up the cardboard box on the desk and put it in the purple bin.", None),   # another task, and no such object
 ]
 
 if __name__ == "__main__":
