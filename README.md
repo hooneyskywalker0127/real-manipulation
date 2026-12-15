@@ -1,6 +1,6 @@
 # real-manipulation
 
-ROBOTIS AI Worker(FFW-SG2) 실물 로봇이 문장 하나를 받아 물체를 찾아가서 집고, 들고
+ROBOTIS AI Worker(FFW-SG2) 실물 로봇이 물체 이름을 받아 물체를 찾아가서 집고, 들고
 돌아오는 파이프라인입니다. 로봇 학습 데이터 없이 이미 학습된 모델만 씁니다.
 
 씬 그래프가 어디로 갈지와 카메라에 보이는 것 중 무엇이 그 물체인지를 알려 주고, Nav2가
@@ -16,6 +16,10 @@ cuRobo가 팔 경로를 계획합니다. 같은 집기 코드가 Isaac Sim의 �
 생수병을 오른손에, 리챔 통을 왼손에 집어 들고 돌아와 책상 위 상자에 하나씩 넣는 장면입니다.
 주행부터 끝까지 원격 조종은 없습니다. 실물에서 한 번 실행한 결과이고, 성공률을 잰 것이
 아닙니다. 양손에 들고 돌아와 내미는 영상은 https://youtu.be/gk8a6tefPtQ 에 있습니다.
+
+영상 첫 화면의 영어 문장은 설명 자막입니다. 영상의 실행들은 문장이 아니라 물체 이름과 쓸 팔을 적은
+명령(`fetch_two.sh "Water Bottle:r" "리챔:l"`)을 직접 넣어 시작했습니다. 문장을 이 명령으로 바꾸는
+`tools/sentence_to_cmd.py`는 그 뒤(12/15)에 붙였고, 실물에서는 아직 돌리지 않았습니다.
 
 전체 영상 목록: https://www.youtube.com/playlist?list=PLVqA_-hWVQS8
 
@@ -90,7 +94,7 @@ robot_side/       로봇 안에만 있던 일회성 스크립트와 설정 (반�
 docs/             실행 방식, Nav2 인터페이스, URDF와 토픽 대조, README 그림
 ```
 
-## 한 문장으로 가져오기 (tools/fetch_plan.sh)
+## 물체 이름으로 가져오기 (tools/fetch_plan.sh)
 
 [![생수병 가져오기](docs/thumb_fetch_bottle.jpg)](https://youtu.be/0eeiLsDzENs)
 
@@ -98,7 +102,7 @@ docs/             실행 방식, Nav2 인터페이스, URDF와 토픽 대조, RE
 https://youtu.be/nYo3qe6RIO0 에 있습니다.
 
 ```
-문장 ("Bring me the water bottle.")
+물체 이름 ("Water Bottle", 씬 그래프에 적힌 이름)
   → 씬 그래프     물체 이름으로 지도 좌표를 찾습니다 (Hydra DSG, 책상 위 물체 14개)
   → 설 자리       물체 둘레 36방향 중 로봇 몸체가 장애물 칸에 안 닿고 길이 가장 짧은 곳
   → Nav2          그 자리로 주행합니다 (0.2 m/s)
@@ -179,6 +183,23 @@ HOME_POSE="x y yaw" MINPX=1000 GO=1 SEND=1 HORIZ_DEG= SLOW=3 \
 영상의 실행은 첫 바퀴 명령부터 마지막까지 10분 54초가 걸렸습니다. 첫 물체를 못 집으면
 그대로 돌아오고, 두 번째를 못 집으면 첫 물체만 들고 돌아옵니다.
 
+### 문장을 명령으로 (tools/sentence_to_cmd.py)
+
+문장을 받아 위의 실행 명령 한 줄을 출력합니다. 아무것도 실행하지 않습니다. 로컬 LLM(카카오 Kanana 1.5
+2.1B)은 문장이 말하는 물체를 씬 그래프의 이름 14개 중에서 고르고 상자에 넣으라는 말인지만 판단합니다.
+먼저 나온 물체를 오른팔에 맡기고, 상자 앞 자리는 `BOX_POSE`의 좌표를 씁니다. 모델의 답은 그대로 믿지
+않고, 씬 그래프에 없는 이름이거나 물체가 하나나 둘이 아니면 멈춥니다.
+
+```bash
+python tools/sentence_to_cmd.py "Bring me the water bottle and the yellow-lidded container, and put them in the box."
+# BOX=1 HOME_POSE="-0.32 -2.55 174" bash tools/fetch_two.sh "Water Bottle:r" "리챔:l"
+python tools/sentence_to_cmd.py --check     # 문장 8개가 정해 둔 명령을 내는지
+```
+
+2026-12-15에 붙였습니다. 12/04~12/08의 실물 실행은 이 변환 없이 명령을 직접 넣은 것입니다. 위 문장에서는
+12/08에 넣은 것과 같은 명령이 나옵니다. 만든 뒤 새로 쓴 문장 12개를 한 번 돌렸을 때 10개에서 맞는 명령이
+나왔고, 2개는 틀린 명령을 내지 않고 멈췄습니다.
+
 ### 가져와서 상자에 넣기 (tools/put_in_box.sh)
 
 [![두 물체를 가져와 상자에 넣기](docs/thumb_two_in_box.jpg)](https://youtu.be/jHoo7jML0oQ)
@@ -247,7 +268,7 @@ MAP_POSE="x y yaw" bash tools/put_in_box_sweep.sh work/aiw/<실행>_2/box "l:wor
 [![프링글스 통을 집어 상자에 넣기](docs/youtube_thumb.jpg)](https://youtu.be/BpTbZfzxGVI)
 
 가져오기의 집기 단계이고, 혼자서도 돕니다. 로봇은 제자리에 서서 머리 카메라 한 장과
-문장으로 물체를 집어 제자리에 놓거나 상자에 넣습니다. 양쪽 끝만 바꿔 Isaac Sim과
+물체의 영어 이름으로 물체를 집어 제자리에 놓거나 상자에 넣습니다. 양쪽 끝만 바꿔 Isaac Sim과
 실물에서 같은 코드가 돕니다.
 
 ```bash
