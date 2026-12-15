@@ -397,6 +397,7 @@ python tools/aiw_explain_video.py RUN_DIR "문장" OUT_DIR TITLE          # 제�
 - Hydra: https://github.com/MIT-SPARK/Hydra
 - Nav2: https://github.com/ros-navigation/navigation2
 - C-RADIO: https://github.com/NVlabs/RADIO
-- GraspGenX: https://github.com/NVlabs/GraspGen
+- GraspGenX: https://github.com/NVlabs/GraspGenX
 - cuRobo: https://github.com/NVlabs/curobo
+- Gemma 3: https://huggingface.co/google/gemma-3-4b-it (문장을 명령으로 바꾸는 `tools/sentence_to_cmd.py`)
 - AI Worker: https://github.com/ROBOTIS-GIT/ai_worker
