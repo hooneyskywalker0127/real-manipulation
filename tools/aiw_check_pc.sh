@@ -1,15 +1,15 @@
 #!/bin/bash
 # This PC, before the robot is touched (AIW_현장_체크리스트.txt [1] and the remote part): everything the pipeline needs here.
-# Moves nothing, needs no robot.   bash tools/aiw_check_pc.sh        (GGX / G1 / GG override the paths as in aiw_pick_place.sh)
+# Moves nothing, needs no robot.   bash tools/aiw_check_pc.sh        (GGX / GG override the paths as in aiw_pick_place.sh)
 set -uo pipefail
 R=$(cd "$(dirname "$0")/.." && pwd)
-GGX=${GGX:-/home/sehoon/Projects/GraspGenX}; G1=${G1:-/home/sehoon/Documents/GitHub/g1-factory-tidy}
+GGX=${GGX:-/home/sehoon/Projects/GraspGenX}
 GG=${GG:-/home/sehoon/miniconda3/envs/graspgenx/bin/python}
 bad=0; ok() { echo "OK      $1"; }; no() { echo "MISSING $1"; bad=1; }
 chk() { [ -e "$2" ] && ok "$1 $2" || no "$1 $2"; }
 chk repo "$R/tools/aiw_pick_place.sh"; chk zed-config "$R/config/zed_depth.yaml"; chk nav-params "$R/config/nav2/navigation_real.yaml"
 chk GraspGenX "$GGX"; chk gen-checkpoint "$GGX/ext/graspgenx_checkpoints/release/gen/epoch_736.pth"
-chk dis-checkpoint "$GGX/ext/graspgenx_checkpoints/release/dis/epoch_1056.pth"; chk find_by_text "$G1/grasp/find_by_text.py"
+chk dis-checkpoint "$GGX/ext/graspgenx_checkpoints/release/dis/epoch_1056.pth"; chk find_by_text "$R/tools/find_by_text.py"
 chk c-radio ~/.cache/torch/hub/checkpoints/c-radio_v3-b_half.pth.tar; chk c-radio-repo ~/.cache/torch/hub/NVlabs_RADIO_main
 chk clip-text-encoder ~/.cache/huggingface/hub/models--apple--DFN5B-CLIP-ViT-H-14-378
 [ -x "$GG" ] && ok "python $GG" || no "python $GG (GG=<graspgenx env python>)"

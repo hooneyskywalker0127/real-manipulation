@@ -54,7 +54,6 @@ cuRobo가 팔 경로를 계획합니다. 같은 집기 코드가 Isaac Sim의 �
 | 환경변수 | 가리킬 대상 | 비고 |
 |---|---|---|
 | `GGX` | `GraspGenX` 클론 경로 | 체크포인트와 그리퍼 설명이 여기 있습니다 |
-| `G1` | `g1-factory-tidy` 클론 경로 | `grasp/find_by_text.py`(C-RADIO 문장 → 마스크)를 씁니다 |
 | `ISAAC` / `GG` | 각 conda 환경의 `python` | 기본 `~/miniconda3/envs/<환경>/bin/python` |
 | `ROBOT_SSH` | 로봇에 들어가는 ssh 명령 | 캡처와 Nav2 명령을 로봇 안에서 실행할 때 씁니다 |
 

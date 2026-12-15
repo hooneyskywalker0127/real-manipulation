@@ -10,7 +10,7 @@ set -uo pipefail
 R=$(cd "$(dirname "$0")/.." && pwd); RUN=${1:?run folder}; shift
 ROBOT_SSH=${ROBOT_SSH:-ssh -p 2222 robotis@localhost}; SEND=${SEND:-0}; SLOW=${SLOW:-3}
 BOX_QUERY=${BOX_QUERY:-cardboard box}; BOX_AT=${BOX_AT:-0.62 0.0}; ALIGN=${ALIGN:-1}
-export GGX=${GGX:-/home/sehoon/Projects/GraspGenX}; G1=${G1:-/home/sehoon/Documents/GitHub/g1-factory-tidy}
+export GGX=${GGX:-/home/sehoon/Projects/GraspGenX}
 GG=${GG:-/home/sehoon/miniconda3/envs/graspgenx/bin/python}
 export ZENOH_SESSION_CONFIG_URI=${ZENOH_SESSION_CONFIG_URI:-$R/config/aiw_nav/zenoh_pc_client.json5}
 mkdir -p "$RUN"
@@ -21,7 +21,7 @@ look() {   # $1 = folder: one head-camera frame taken on the robot, prepared, th
   rm -rf "$1"; mkdir -p "$1/capture"
   robot "rm -rf /tmp/cap; python3 /workspace/aiw_ros_capture.py /tmp/cap --ns /zed/zed_node 1>&2 && tar -C /tmp/cap -czf - ." 2>> "$1/cap.err" | tar -C "$1/capture" -xzf - || return 1
   CUDA_VISIBLE_DEVICES="" $GG "$R/tools/aiw_prepare_capture.py" "$1/capture" >> "$1/find.log" 2>&1 || return 1
-  $GG "$G1/grasp/find_by_text.py" "$1/capture" "$BOX_QUERY" --on table --label obj_bin --reach 1.4 --grow-radius 0.25 --pad-px 10 2>&1 | grep -a "^\[text\]\|^FOUND\|^NOT" >> "$1/find.log"
+  $GG "$R/tools/find_by_text.py" "$1/capture" "$BOX_QUERY" --on table --label obj_bin --reach 1.4 --grow-radius 0.25 --pad-px 10 2>&1 | grep -a "^\[text\]\|^FOUND\|^NOT" >> "$1/find.log"
   grep -q "^FOUND obj_bin" "$1/find.log" || return 1
   FACE_ONLY=1 CUDA_VISIBLE_DEVICES="" $GG "$R/tools/aiw_put_in_box.py" "$1" --pick-run none 2>/dev/null | grep "^BOXFACE"; }   # "BOXFACE x y": the near wall, the middle across
 

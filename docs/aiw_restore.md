@@ -31,7 +31,7 @@ README의 "환경"과 "이 레포에 포함되지 않은 것"이 기준입니다
 
 - `GraspGenX` 클론(`5d459e6`)의 `end2end/` 수정: `e2e_grasp_demo.py`(후보 규칙), `tasks.py`
   (`pick_and_carry`, 든 물체 붙이기), `robots/ffw_sg2_{right,left}_arm.yaml`
-- `g1-factory-tidy` 클론(`10ecae6`)의 `grasp/find_by_text.py`: `--near`
+- (12/15부터 해당 없음) `find_by_text.py`는 `--near` 수정을 포함해 이 레포의 `tools/find_by_text.py`로 옮겼습니다.
 
 지도(`maps/aiw_261202`)와 씬 그래프(`scene_graph_261202`)는 현장 자료라 레포에 없고 로컬에만
 있습니다.

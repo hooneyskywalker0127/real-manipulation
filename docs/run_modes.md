@@ -39,7 +39,7 @@ SOURCE=real RUN=work/aiw/real1 ROBOT_HOST=<로봇 IP> POSE=1 SEND=1 SLOW=2 bash 
 2. 컨테이너 이미지에는 이미 torch 2.7.0 + CUDA 12.8, Python 3.12 (`/opt/venv`) 가 들어 있다
    (`ai_worker/docker/Dockerfile.arm64` 기반 이미지 `robotis/ros:jazzy-ros-base-torch2.7.0-cuda12.8.0-v3`). torch 는 새로 설치하지 않는다.
 3. (미리) `bash tools/jetson_bundle.sh` 로 `~/jetson_bundle` 에 필요한 것을 모아 둔다 (약 7 GB: GraspGenX, find_by_text.py, cuRobo, 이 레포, C-RADIO v3-B, clip 텍스트 인코더). 로봇에는 `rsync -a ~/jetson_bundle/ <user>@<로봇>:~/aiw/` 한 번.
-   다른 레포를 로봇에 복사: `GraspGenX`(체크포인트만 1.7 GB), `g1-factory-tidy`(find_by_text.py), cuRobo 소스.
+   다른 레포를 로봇에 복사: `GraspGenX`(체크포인트만 1.7 GB), cuRobo 소스.
 4. 설치 (torch 는 건드리지 않음):
    ```
    pip install -e <GraspGenX> --no-deps
@@ -52,9 +52,9 @@ SOURCE=real RUN=work/aiw/real1 ROBOT_HOST=<로봇 IP> POSE=1 SEND=1 SLOW=2 bash 
    `~/.cache/huggingface` 의 텍스트 인코더를 같은 경로로 복사한다.
 6. 실행 (로봇 안, ROBOT_HOST 없이 = localhost):
    ```
-   GG=python GGX=<경로> G1=<경로> SOURCE=real RUN=work/aiw/real1 bash tools/aiw_pick_place.sh
+   GG=python GGX=<경로> SOURCE=real RUN=work/aiw/real1 bash tools/aiw_pick_place.sh
    ```
-   `GG`/`GGX`/`G1`/`R` 은 환경변수로 덮어쓸 수 있다 (기본값은 이 PC 의 경로).
+   `GG`/`GGX`/`R` 은 환경변수로 덮어쓸 수 있다 (기본값은 이 PC 의 경로).
 
 확인할 것 (로봇에서): torch 2.7.0 이 GraspGenX 의 `torch<2.7` 표기와 실제로 부딪히는지(코드는 2.7 에서 검증됐다고 적혀 있음),
 cuRobo 빌드 성공 여부, 세 단계가 ZED·ros2_control 과 같이 돌 때 32 GB 안에 드는지, 계획 시간.

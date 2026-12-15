@@ -29,7 +29,6 @@ import tf2_ros
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GG = os.environ.get("GG", "/home/sehoon/miniconda3/envs/graspgenx/bin/python")
 GGX = os.environ.get("GGX", "/home/sehoon/Projects/GraspGenX")
-G1 = os.environ.get("G1", "/home/sehoon/Documents/GitHub/g1-factory-tidy")
 FRONT, REAR, MARGIN = 0.22, 0.40, 0.12            # footprint extents in base_link (m), clearance to keep
 V_MAX, W_MAX, TRAVEL_MAX = 0.06, 0.2, 0.4
 
@@ -43,7 +42,7 @@ def see(query, cap):
     """capture + prepare + find. Returns (x, y, z) of the object in base_link, or None."""
     print(sh([sys.executable, f"{R}/tools/aiw_ros_capture.py", cap, "--ns", "/zed/zed_node"]).strip().splitlines()[-1:])
     sh([GG, f"{R}/tools/aiw_prepare_capture.py", cap], {"CUDA_VISIBLE_DEVICES": ""})
-    out = sh([GG, f"{G1}/grasp/find_by_text.py", cap, query, "--on", "table", "--label", "obj_fine", "--pad-px", "10",
+    out = sh([GG, f"{R}/tools/find_by_text.py", cap, query, "--on", "table", "--label", "obj_fine", "--pad-px", "10",
               "--min-px", "60"], {"GGX": GGX})
     m = re.search(r"FOUND obj_fine (\d+) (\S+) (\S+) (\S+)", out)
     if not m:

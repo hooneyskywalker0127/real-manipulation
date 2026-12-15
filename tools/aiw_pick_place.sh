@@ -16,7 +16,7 @@
 # Uses the GPU (Isaac, C-RADIO, GraspGenX, cuRobo): run only when no other session needs it.
 set -euo pipefail
 R=${R:-$(cd "$(dirname "$0")/.." && pwd)}
-export GGX=${GGX:-/home/sehoon/Projects/GraspGenX}; G1=${G1:-/home/sehoon/Documents/GitHub/g1-factory-tidy}
+export GGX=${GGX:-/home/sehoon/Projects/GraspGenX}
 ISAAC=${ISAAC:-/home/sehoon/miniconda3/envs/env_isaaclab/bin/python}
 GG=${GG:-/home/sehoon/miniconda3/envs/graspgenx/bin/python}
 RUN=$(realpath -m "${RUN:?set RUN=<output dir>}"); SOURCE=${SOURCE:-isaac}
@@ -84,13 +84,13 @@ CUDA_VISIBLE_DEVICES="" $GG "$R/tools/build_aiw_curobo.py" --carve-only --frozen
 if [[ "$TASK" == *_in_bin* || -n "${BIN_WALLS:-}" ]]; then   # BIN_WALLS=1: any task also plans around the BIN's walls (BIN_ON: what it stands on)
   BON=${BIN_ON-$ON}                  # BIN_ON= (empty): no --on, the strongest match wins (a crate whose table the camera does not see)
   say "3a. C-RADIO: '$BIN' on the '$BON'"
-  $GG "$G1/grasp/find_by_text.py" "$CAP" "$BIN" ${BON:+--on "$BON"} --label obj_bin --reach "$REACH" --grow-radius 0.25 --pad-px "$PAD" --against "$QUERY" 2>&1 \
+  $GG "$R/tools/find_by_text.py" "$CAP" "$BIN" ${BON:+--on "$BON"} --label obj_bin --reach "$REACH" --grow-radius 0.25 --pad-px "$PAD" --against "$QUERY" 2>&1 \
     | grep -a "^\[text\]\|^FOUND\|^NOT\|Traceback" | tee -a "$RUN/run.log"
   grep -q "^FOUND obj_bin" "$RUN/run.log" || { say "STOP: bin not found"; exit 2; }
 fi
 AGAINST=(); if [[ "$TASK" == *_in_bin* || -n "${BIN_WALLS:-}" ]]; then AGAINST=(--against "$BIN"); fi
 say "3. C-RADIO: '$QUERY' on the '$ON'"
-$GG "$G1/grasp/find_by_text.py" "$CAP" "$QUERY" --on "$ON" --reach "$REACH" --min-px "$MINPX" --y-max "$YMAX" --pad-px "$PAD" ${NEAR:+--near "$NEAR"} "${AGAINST[@]}" 2>&1 \
+$GG "$R/tools/find_by_text.py" "$CAP" "$QUERY" --on "$ON" --reach "$REACH" --min-px "$MINPX" --y-max "$YMAX" --pad-px "$PAD" ${NEAR:+--near "$NEAR"} "${AGAINST[@]}" 2>&1 \
   | grep -a "^\[text\]\|^FOUND\|^NOT\|Traceback" | tee -a "$RUN/run.log"
 grep -q "^FOUND obj_lang" "$RUN/run.log" || { say "STOP: not found"; exit 2; }
 [ "${FIND_ONLY:-0}" = 1 ] && exit 0     # only where the object is (base_link), no grasps, no plan

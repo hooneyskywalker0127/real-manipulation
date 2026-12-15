@@ -1,5 +1,4 @@
-# One explained video of a finished AI Worker run, in the shape of the G1 ones (g1-factory-tidy
-# grasp/compose_drill_v7_wb.sh): the sentence, what the head camera saw, what the words found, what GraspGenX proposed
+# One explained video of a finished AI Worker run: the caption sentence, what the head camera saw, what the words found, what GraspGenX proposed
 # and cuRobo planned, then the run with each stage captioned from the trajectory's own segments, then an end card.
 # A run made with NAV=1 (tools/aiw_sim_ros_run.sh) starts with the drive: how the Nav2 map was made, then Nav2 taking the robot
 # from its start to the desk (tools/aiw_nav_video.py beside Isaac's own views).
@@ -17,7 +16,7 @@ import tempfile
 
 RUN, SENTENCE, OUT_DIR, TITLE = os.path.abspath(sys.argv[1]), sys.argv[2], sys.argv[3], sys.argv[4]
 OUT = os.path.join(OUT_DIR, TITLE + ".mp4")
-G1 = "/home/sehoon/Documents/GitHub/g1-factory-tidy"
+HERE = os.path.dirname(os.path.abspath(__file__))
 PY = sys.executable
 F = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 FR = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
@@ -131,8 +130,8 @@ still(os.path.join(CAP, "obj_lang_overlay.png"), 3.5, f"{T}/p1c.mp4",
       sub(f"FOUND standing on the table, p={obj_p:.2f}  -  grown to its outline from the depth", 0, 3.5, 990, 30))
 parts.append(f"{T}/p1c.mp4")
 
-# --- 2. GraspGenX's candidates on the seen points | cuRobo's planned path (drawn by g1-factory-tidy's render_plan_views)
-subprocess.run([PY, f"{G1}/grasp/render_plan_views.py", CAP, os.path.join(RUN, "trajectory.json"), f"{T}/views",
+# --- 2. GraspGenX's candidates on the seen points | cuRobo's planned path (drawn by tools/render_plan_views.py)
+subprocess.run([PY, f"{HERE}/render_plan_views.py", CAP, os.path.join(RUN, "trajectory.json"), f"{T}/views",
                 "--object", "obj_lang", "--base-z", "0", "--palm", "gripper_r_rh_p12_rn_base", "--approach", "2",
                 "--frames", "240"], check=True)
 ff("-i", f"{T}/views_cloud.mp4", "-i", f"{T}/views_traj.mp4", "-filter_complex",
