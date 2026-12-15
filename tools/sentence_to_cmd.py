@@ -3,7 +3,7 @@
 #   python tools/sentence_to_cmd.py "Bring me the water bottle and the yellow-lidded container, and put them in the box."
 #   -> BOX=1 HOME_POSE="-0.32 -2.55 174" bash tools/fetch_two.sh "Water Bottle:r" "리챔:l"
 #   python tools/sentence_to_cmd.py --check      the sentences below against the commands they must give
-# A local LLM (Kakao Kanana 1.5 2.1B, MODEL=...) only says which scene-graph objects the sentence names, in the order named, and
+# A local LLM (Gemma 3 4B, MODEL=...) only says which scene-graph objects the sentence names, in the order named, and
 # where they are to end up: with the person, in the box, or anywhere else (then nothing is run). The rest is
 # fixed here: the object named first is taken with the right arm, the second with the left; the stand in front of
 # the box is BOX_POSE (the box is not in the scene graph or the map).
@@ -11,7 +11,7 @@
 import glob, json, os, re, sys
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MODEL = os.environ.get("MODEL", "kakaocorp/kanana-1.5-2.1b-instruct-2505")
+MODEL = os.environ.get("MODEL", "google/gemma-3-4b-it")
 BOX_POSE = os.environ.get("BOX_POSE", "-0.32 -2.55 174")       # map x y yaw_deg, the 12/08 stand in front of the box
 
 

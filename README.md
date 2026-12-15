@@ -193,7 +193,7 @@ HOME_POSE="x y yaw" MINPX=1000 GO=1 SEND=1 HORIZ_DEG= SLOW=3 \
 ```bash
 python tools/sentence_to_cmd.py "Bring me the water bottle and the yellow-lidded container, and put them in the box."
 # BOX=1 HOME_POSE="-0.32 -2.55 174" bash tools/fetch_two.sh "Water Bottle:r" "리챔:l"
-MODEL=google/gemma-3-4b-it python tools/sentence_to_cmd.py "..."      # 다른 모델 (기본: kakaocorp/kanana-1.5-2.1b-instruct-2505)
+MODEL=kakaocorp/kanana-1.5-2.1b-instruct-2505 python tools/sentence_to_cmd.py "..."   # 다른 모델 (기본: google/gemma-3-4b-it)
 python tools/sentence_to_cmd.py --check     # 문장 10개가 정해 둔 명령을 내는지
 ```
 
