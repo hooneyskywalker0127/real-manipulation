@@ -194,12 +194,14 @@ python tools/sentence_to_cmd.py "Bring me the water bottle and the yellow-lidded
 # BOX=1 HOME_POSE="-0.32 -2.55 174" bash tools/fetch_two.sh "Water Bottle:r" "리챔:l"
 MODEL=kakaocorp/kanana-1.5-2.1b-instruct-2505 python tools/sentence_to_cmd.py "..."   # 다른 모델 (기본: google/gemma-3-4b-it)
 python tools/sentence_to_cmd.py --check     # 문장 10개가 정해 둔 명령을 내는지
+python tools/sentence_to_cmd.py --heldout   # 아래 표의 문장 20개
 ```
 
 2026-12-15에 붙였습니다. 12/04~12/08의 실물 실행은 이 변환 없이 명령을 직접 넣은 것이고, 문장부터 실물로
 돌린 적은 없습니다. 위 문장에서는 12/08에 넣은 것과 같은 명령이 나옵니다.
 
 프롬프트를 다 고친 뒤 새로 쓴 문장 20개(실행해야 하는 것 12개, 멈춰야 하는 것 8개)를 모델마다 한 번 돌린 결과입니다.
+문장은 책상 위 물체를 아는 작성자가 직접 썼고(영어 17개, 한국어 3개), `tools/sentence_to_cmd.py`의 `HELDOUT`에 있습니다.
 
 | 모델 | 맞음 | 틀린 명령 |
 |---|---|---|

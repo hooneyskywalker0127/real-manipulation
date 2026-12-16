@@ -3,6 +3,7 @@
 #   python tools/sentence_to_cmd.py "Bring me the water bottle and the yellow-lidded container, and put them in the box."
 #   -> BOX=1 HOME_POSE="-0.32 -2.55 174" bash tools/fetch_two.sh "Water Bottle:r" "리챔:l"
 #   python tools/sentence_to_cmd.py --check      the sentences below against the commands they must give
+#   python tools/sentence_to_cmd.py --heldout    the 20 sentences of the README table (written after the prompt was final)
 # A local LLM (Gemma 3 4B, MODEL=...) only says which scene-graph objects the sentence names, in the order named, and
 # where they are to end up: with the person, in the box, or anywhere else (then nothing is run). The rest is
 # fixed here: the object named first is taken with the right arm, the second with the left; the stand in front of
@@ -98,13 +99,40 @@ CHECK = [  # the first line is the 12/08 run: its sentence and the command that 
     ("Pick up the cardboard box on the desk and put it in the purple bin.", None),   # another task, and no such object
 ]
 
+B = 'BOX=1 HOME_POSE="-0.32 -2.55 174" '
+P = lambda n: f'SIDE=r bash tools/fetch_plan.sh "{n}"'
+W = lambda a, b: f'bash tools/fetch_two.sh "{a}:r" "{b}:l"'
+HELDOUT = [  # written 2026-12-15 after the last change to the prompt; run once per model, nothing changed afterwards
+ ("Hand me the tape measure.", P("Tape Measure")),
+ ("I'd like the blue spray bottle and the silver packet.", W("Blue Spray Bottle", "Silver Packet")),
+ ("Go get the orange snack packet and the pringles can and put both in the box.", B + W("Orange Snack Packet", "Pringles Can")),
+ ("Fetch the white organizer with three drawers.", P("White Three-Drawer Organizer")),
+ ("Bring the paper slip and the paper cup.", W("Printed Paper Slip", "White Paper Cup")),
+ ("Could you bring me the yellow-lidded container and the tape measure?", W("리챔", "Tape Measure")),
+ ("Put the silver packet and the water bottle into the box.", B + W("Silver Packet", "Water Bottle")),
+ ("The pringles can, then the spray bottle, into the box please.", B + W("Pringles Can", "Blue Spray Bottle")),
+ ("물병 하나만 가져와.", P("Water Bottle")),
+ ("종이컵이랑 줄자 가져다 줘.", W("White Paper Cup", "Tape Measure")),
+ ("리챔이랑 생수병을 상자에 넣어 줘.", B + W("리챔", "Water Bottle")),
+ ("Bring me the cardboard sheets and the clear bag with the baseball.", W("Cardboard Sheet Stack", "Baseball Candidate in Clear Bag")),
+ ("Bring me a laptop.", None),
+ ("Bring me the tape measure and a pair of pliers.", None),
+ ("Wipe the desk.", None),
+ ("Put the water bottle on the shelf.", None),
+ ("Throw the orange snack packet in the trash.", None),
+ ("Bring me the water bottle, the paper cup, the tape measure and the pringles can.", None),
+ ("Put the tape measure in the box.", None),
+ ("Open the three-drawer organizer.", None),
+]
+
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--check"]:
+    if sys.argv[1:] in (["--check"], ["--heldout"]):
+        T = CHECK if sys.argv[1] == "--check" else HELDOUT
         ok = 0
-        for s, want in CHECK:
+        for s, want in T:
             try: got = command(s)
             except SystemExit as e: got = None; why = str(e)
             ok += got == want
             print(("ok  " if got == want else "FAIL"), s, "\n     ->", got if got else why[:150], *([] if got == want else ["\n     wanted", want]))
-        print(f"{ok}/{len(CHECK)}"); sys.exit(ok != len(CHECK))
+        print(f"{ok}/{len(T)}"); sys.exit(ok != len(T))
     print(command(" ".join(sys.argv[1:])))
