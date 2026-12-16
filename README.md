@@ -2,7 +2,7 @@ English | [한국어](README.ko.md)
 
 # real-manipulation
 
-A pipeline in which a real ROBOTIS AI Worker (FFW-SG2) is given object names, drives to the
+A pipeline in which a real [ROBOTIS AI Worker (FFW-SG2)](https://ai.robotis.com/ai_worker/introduction_ai_worker.html) is given object names, drives to the
 objects, picks them up and carries them back. It uses no robot training data, only pretrained models.
 
 A scene graph tells the robot where to go and which of the things the camera sees is the object.

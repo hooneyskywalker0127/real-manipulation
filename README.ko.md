@@ -2,7 +2,7 @@
 
 # real-manipulation
 
-ROBOTIS AI Worker(FFW-SG2) 실물 로봇이 물체 이름을 받아 물체를 찾아가서 집고, 들고
+[ROBOTIS AI Worker(FFW-SG2)](https://ai.robotis.com/ai_worker/introduction_ai_worker.html) 실물 로봇이 물체 이름을 받아 물체를 찾아가서 집고, 들고
 돌아오는 파이프라인입니다. 로봇 학습 데이터 없이 이미 학습된 모델만 씁니다.
 
 씬 그래프가 어디로 갈지와 카메라에 보이는 것 중 무엇이 그 물체인지를 알려 주고, Nav2가
